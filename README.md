@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
+  <a href=""><img src="docs/images/icon.png" alt=“diaphane app icon" width="128" height="128"></a><br>
   diaphane
 </h1>
 
