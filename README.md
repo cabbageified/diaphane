@@ -1,10 +1,10 @@
 <h1 align="center">
   <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
-  Tinycast
+  diaphane
 </h1>
 
 <p align="center">
-  A native macOS launcher built for productivity. Fast, lightweight, and open source.
+  a tinycast fork focusing on stripping down UI and Spotlight-inspired animations
 </p>
 
 <p align="center">
