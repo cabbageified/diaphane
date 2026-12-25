@@ -184,3 +184,167 @@ final class MenuPanelController {
         refreshShadow(panel)
     }
 }
+
+
+/// Presents `PopoverMenuContent` as a native macOS `NSMenu` dropdown.
+@MainActor
+enum NativeMenuPresenter {
+    @MainActor
+    private final class CallbackMenuItem: NSMenuItem {
+        private let onTrigger: @MainActor () -> Void
+
+        init(title: String, onTrigger: @escaping @MainActor () -> Void) {
+            self.onTrigger = onTrigger
+            super.init(title: title, action: #selector(fire), keyEquivalent: "")
+            self.target = self
+        }
+
+        @available(*, unavailable)
+        required init(coder: NSCoder) { fatalError() }
+
+        @objc private func fire() {
+            onTrigger()
+        }
+    }
+
+    /// Captured in `rightMouseDown`, because SwiftUI's `onChange` runs on the next tick.
+    private static var lastRightClickPoint: NSPoint?
+    private static var lastRightClickTime: TimeInterval = 0
+
+    static func recordRightClick(at screenPoint: NSPoint) {
+        lastRightClickPoint = screenPoint
+        lastRightClickTime = ProcessInfo.processInfo.systemUptime
+    }
+
+    static func consumeRecentRightClick() -> NSPoint? {
+        defer { lastRightClickPoint = nil }
+        guard let point = lastRightClickPoint,
+            ProcessInfo.processInfo.systemUptime - lastRightClickTime < 0.35
+        else { return nil }
+        return point
+    }
+
+    static func present(
+        content: PopoverMenuContent,
+        in parent: NSWindow,
+        atScreenPoint: NSPoint?,
+        onDismiss: @escaping @MainActor () -> Void
+    ) {
+        guard let contentView = parent.contentView else {
+            onDismiss()
+            return
+        }
+        var pendingAction: (() -> Void)?
+        let menu = buildMenu(from: content) { action in
+            pendingAction = action
+        }
+        let anchor: NSPoint
+        if let screenPoint = atScreenPoint {
+            let windowPoint = parent.convertPoint(fromScreen: screenPoint)
+            anchor = contentView.convert(windowPoint, from: nil)
+        } else {
+            let bounds = contentView.bounds
+            let menuSize = menu.size
+            let inset: CGFloat = 12
+            let x = max(bounds.minX + inset, bounds.maxX - menuSize.width - inset)
+            // Anchor so the menu's bottom edge sits at the original bottom-right cmd+k corner.
+            let y = contentView.isFlipped
+                ? max(bounds.minY + inset, bounds.maxY - menuSize.height - inset)
+                : min(bounds.maxY - inset, bounds.minY + menuSize.height + inset)
+            anchor = NSPoint(x: x, y: y)
+        }
+        menu.popUp(positioning: nil, at: anchor, in: contentView)
+        onDismiss()
+        pendingAction?()
+    }
+
+    private static func buildMenu(
+        from content: PopoverMenuContent,
+        capture: @escaping (@escaping () -> Void) -> Void
+    ) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        var lastSectionTitle: String?
+        for item in content.items {
+            if item.startsSection, !menu.items.isEmpty {
+                menu.addItem(.separator())
+            }
+            if let section = item.sectionTitle, section != lastSectionTitle {
+                menu.addItem(.sectionHeader(title: section))
+                lastSectionTitle = section
+            }
+            let menuItem = CallbackMenuItem(title: item.title) {
+                capture(item.action)
+            }
+            menuItem.isEnabled = item.isEnabled && !item.isLoading
+            menuItem.state = item.isCurrent ? .on : .off
+            menuItem.image = menuImage(for: item.icon, title: item.title)
+            if item.isDestructive {
+                menuItem.attributedTitle = NSAttributedString(
+                    string: item.title,
+                    attributes: [.foregroundColor: NSColor.systemRed]
+                )
+            }
+            if let shortcut = item.shortcut {
+                let parsed = parseShortcut(shortcut)
+                menuItem.keyEquivalent = parsed.key
+                menuItem.keyEquivalentModifierMask = parsed.modifiers
+            }
+            if let submenu = item.submenu {
+                menuItem.submenu = buildMenu(from: submenu.content, capture: capture)
+                menuItem.isEnabled = item.isEnabled && !item.isLoading
+            }
+            menu.addItem(menuItem)
+        }
+        return menu
+    }
+
+    private static func menuImage(for icon: PopoverMenuIcon, title: String) -> NSImage? {
+        let target = NSSize(width: 16, height: 16)
+        switch icon {
+        case .symbol(let name):
+            let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+            return NSImage(systemSymbolName: name, accessibilityDescription: title)?
+                .withSymbolConfiguration(config)
+        case .file(let path):
+            let img = NSWorkspace.shared.icon(forFile: path)
+            img.size = target
+            return img
+        case .image(let path, _):
+            guard let img = NSImage(contentsOfFile: path) else { return nil }
+            img.size = target
+            return img
+        case .asset(let name):
+            guard let img = NSImage(named: name) else { return nil }
+            img.size = target
+            return img
+        case .thumbnail(_, let data):
+            guard let img = NSImage(data: data) else { return nil }
+            img.size = target
+            return img
+        case .custom, .blank:
+            return nil
+        }
+    }
+
+    private static func parseShortcut(_ raw: String) -> (key: String, modifiers: NSEvent.ModifierFlags) {
+        var modifiers: NSEvent.ModifierFlags = []
+        var key = ""
+        for ch in raw {
+            switch ch {
+            case "⌘": modifiers.insert(.command)
+            case "⌥": modifiers.insert(.option)
+            case "⌃": modifiers.insert(.control)
+            case "⇧": modifiers.insert(.shift)
+            case "↩": key = "\r"
+            case "⌫": key = String(UnicodeScalar(NSBackspaceCharacter)!)
+            case "⌦": key = String(UnicodeScalar(NSDeleteCharacter)!)
+            case "⎋": key = "\u{1b}"
+            case "⇥": key = "\t"
+            case " ": key = " "
+            default: key.append(ch.lowercased())
+            }
+        }
+        return (key, modifiers)
+    }
+}

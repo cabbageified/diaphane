@@ -1,4 +1,5 @@
 import AppKit
+import QuartzCore
 import Carbon.HIToolbox
 import QuickLookUI
 import SwiftUI
@@ -75,8 +76,8 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
             if NSApp.modalWindow == nil { panel.level = .palette }
             // Open disarmed: a pointer already over a row must not highlight it.
             core.palette.disarmHoverHighlight(pointerAt: NSEvent.mouseLocation)
-            // Re-resolve the anchor now, then hold it so resizes never move the window.
-            anchor = nil
+            // Re-resolve the anchor only when opening from hidden; keep top edge locked across mode switches.
+            if !isVisible { anchor = nil }
             // Size and place before ordering front, so a compact summon never flashes.
             positionPanel(panel)
             // Flush first-mount layout off-screen, so the safe-area settle isn't visible.
@@ -161,6 +162,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     }
 
     func hide(restoreFocus: Bool) {
+        stopHeightSpring()
         previousTarget = nil
         NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
         panel?.orderOut(nil)
@@ -529,14 +531,91 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         syncPaletteSize()
     }
 
+    private var heightDisplayLink: CADisplayLink?
+    private var springProgress: CGFloat = 1
+    private var springVelocity: CGFloat = 0
+    private var springStartFrame: NSRect = .zero
+    private var springTargetFrame: NSRect = .zero
+    private var springLastTime: CFTimeInterval = 0
+
+    private func stopHeightSpring() {
+        heightDisplayLink?.invalidate()
+        heightDisplayLink = nil
+        springProgress = 1
+        springVelocity = 0
+        springLastTime = 0
+    }
+
     /// Size to height and place against the session anchor, so the list grows downward.
     private func positionPanel(_ panel: NSPanel) {
         guard let anchor = resolveAnchor() else { return }
         let presentation = core.paletteCoordinator.presentation
         let size = CGSize(width: metrics.size.panelWidth, height: presentation.height(in: metrics))
         renderingOutset = presentation.renderingOutset
-        let frame = PalettePlacement.frame(at: anchor, size: size, outset: renderingOutset)
-        panel.setFrame(frame, display: true)
+        let targetFrame = PalettePlacement.frame(at: anchor, size: size, outset: renderingOutset)
+
+        // Snap when hidden, or when height barely changed (drag, mode swap at same height).
+        guard panel.isVisible, abs(targetFrame.height - panel.frame.height) > 2 else {
+            stopHeightSpring()
+            panel.setFrame(targetFrame, display: true, animate: false)
+            return
+        }
+
+        // Start cleanly from whatever frame is currently on screen.
+        springStartFrame = panel.frame
+        springTargetFrame = targetFrame
+        springProgress = 0
+        springVelocity = 0
+        springLastTime = 0
+
+        guard heightDisplayLink == nil, let view = panel.contentView else { return }
+        let link = view.displayLink(target: self, selector: #selector(handleHeightDisplayLink(_:)))
+        link.add(to: .main, forMode: .common)
+        heightDisplayLink = link
+    }
+
+    @objc private func handleHeightDisplayLink(_ link: CADisplayLink) {
+        guard let panel, panel.isVisible else {
+            stopHeightSpring()
+            return
+        }
+        let now = link.targetTimestamp
+        let rawDt = springLastTime == 0 ? (1.0 / 60.0) : (now - springLastTime)
+        springLastTime = now
+        let dt = CGFloat(min(max(rawDt, 1.0 / 240.0), 1.0 / 30.0))
+
+        let expanding = springTargetFrame.height > springStartFrame.height
+        // Fast critically-damped fluid curve (zero bounce):
+        // Expand  -> response 0.22s, dampingRatio 1.0
+        // Collapse -> response 0.18s, dampingRatio 1.0
+        let stiffness: CGFloat = expanding ? 816 : 1218
+        let damping: CGFloat = expanding ? 57.1 : 69.8
+
+        // Sub-step integration so the spring curve stays silky across any frame timing.
+        let subSteps = 4
+        let subDt = dt / CGFloat(subSteps)
+        for _ in 0..<subSteps {
+            let displacement = springProgress - 1
+            springVelocity += (-stiffness * displacement - damping * springVelocity) * subDt
+            springProgress += springVelocity * subDt
+        }
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if abs(springProgress - 1) < 0.001 && abs(springVelocity) < 0.01 {
+            let final = springTargetFrame
+            stopHeightSpring()
+            panel.setFrame(final, display: true, animate: false)
+        } else {
+            let clamped = min(max(springProgress, 0), 1)
+            let hProgress = clamped
+            let h = springStartFrame.height + (springTargetFrame.height - springStartFrame.height) * hProgress
+            let w = springStartFrame.width + (springTargetFrame.width - springStartFrame.width) * clamped
+            let topY = springStartFrame.maxY + (springTargetFrame.maxY - springStartFrame.maxY) * clamped
+            let x = springTargetFrame.midX - w / 2
+            panel.setFrame(NSRect(x: x, y: topY - h, width: w, height: h), display: true, animate: false)
+        }
+        CATransaction.commit()
     }
 
     /// The display to anchor to; never `NSScreen.main`, which follows the focused window.

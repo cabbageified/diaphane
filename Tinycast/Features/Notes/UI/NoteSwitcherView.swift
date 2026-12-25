@@ -105,7 +105,6 @@ struct NoteSwitcherView: View {
                     .measuredHeight(onContentHeight)
                 }
                 // The search row is a sibling, not a floating bar, so only the bottom edge fades.
-                .overflowFade()
                 .onChange(of: notes.switcherSelection) { _, selected in
                     if let selected { proxy.scrollTo(selected, anchor: .center) }
                 }

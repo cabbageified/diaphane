@@ -81,13 +81,12 @@ struct ClipboardList: View {
                         }
                     }
                 }
-                .padding(.horizontal, metrics.spacing.md)
-                .padding(.top, metrics.spacing.xs)
+                .padding(.horizontal, metrics.spacing.xl)
+                .padding(.top, metrics.spacing.sm)
                 .padding(.bottom, metrics.spacing.md)
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
-            .edgeDissolve()
             .thinScrollbar()
             // Snap to the origin on the first row so its section header shows too.
             .scrollFollowsSelection(
@@ -148,7 +147,8 @@ private struct ClipboardRow: View {
             thumbnail(item.colorValue)
                 .frame(width: metrics.size.resultRowIcon, height: metrics.size.resultRowIcon)
             Text(previewText)
-                .font(metrics.typography.menuRow)
+                .font(metrics.typography.rowTitle)
+                .foregroundStyle(Theme.Colors.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: 0)
@@ -186,7 +186,9 @@ private struct ClipboardRow: View {
                 ColorSwatch(color: color)
                     .frame(width: artworkSize, height: artworkSize)
             } else {
-                Image(nsImage: IconCache.symbolIcon(named: "doc.text")).resizable()
+                Image(systemName: "text.alignleft")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
         case .image:
             AsyncThumbnail(url: imageURL, maxPixel: 64, source: .image(derived: ownsImage)) { image in
@@ -295,7 +297,10 @@ struct ClipboardPreview: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 ClipboardInfoSection(item: item, imageURL: store.imageURL(for: item))
             }
-            .padding(.horizontal, 12)
+            .padding(.leading, 14)
+            .padding(.trailing, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 12)
         } else {
             Color.clear
         }
@@ -373,31 +378,47 @@ private struct ClipboardInfoSection: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-            Text("Information")
-                .font(metrics.typography.sectionHeader)
+        HStack(spacing: 6) {
+            Text(summaryLine)
+                .font(.system(size: 12))
                 .foregroundStyle(.secondary)
-            VStack(spacing: 0) {
-                let rows = self.rows
-                ForEach(rows) { row in
-                    if row.id != rows.first?.id { Divider() }
-                    HStack(spacing: metrics.spacing.sm) {
-                        Text(row.label).foregroundStyle(.secondary)
-                        Spacer(minLength: metrics.spacing.lg)
-                        if let icon = row.icon {
-                            Image(nsImage: icon)
-                                .resizable()
-                                .frame(width: 20, height: 20)
-                        }
-                        Text(row.value).lineLimit(1).truncationMode(.middle)
-                    }
-                    .font(.callout)
-                    .padding(.vertical, metrics.spacing.sm)
-                }
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 12)
+            HStack(spacing: 4) {
+                Text("↩")
+                Text("Paste")
+            }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.secondary)
+        }
+        .padding(.top, 8)
+        .task(id: item.id) { await loadDetails() }
+    }
+
+    private var summaryLine: String {
+        var parts: [String] = []
+        if let source { parts.append(source.name) }
+        let relative = RelativeDateTimeFormatter()
+        relative.unitsStyle = .full
+        parts.append(relative.localizedString(for: item.createdAt, relativeTo: Date()))
+        switch item.kind {
+        case .text:
+            if item.colorValue != nil {
+                parts.append(String(localized: "Color"))
+            } else if let chars = details.characters {
+                parts.append("\(chars.formatted()) chars")
+            }
+        case .image:
+            if let size = details.pixelSize {
+                parts.append("\(Int(size.width))×\(Int(size.height))")
+            }
+        case .file:
+            if let bytes = details.fileBytes {
+                parts.append(Int64(bytes).formatted(.byteCount(style: .file)))
             }
         }
-        .padding(.top, metrics.spacing.xl)
-        .task(id: item.id) { await loadDetails() }
+        return parts.joined(separator: " · ")
     }
 
     private var rows: [InfoRow] {

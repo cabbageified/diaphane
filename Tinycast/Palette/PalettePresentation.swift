@@ -14,7 +14,7 @@ enum PalettePresentation {
         return query.isEmpty ? .compactWidgets : .expanded
     }
 
-    var renderingOutset: CGFloat { self == .compactBar ? Theme.Size.paletteGlassOutset : 0 }
+    var renderingOutset: CGFloat { 0 }
 
     func height(in metrics: InterfaceMetrics) -> CGFloat {
         switch self {

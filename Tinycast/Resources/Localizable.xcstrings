@@ -16257,6 +16257,9 @@
         }
       }
     },
+    "↩" : {
+
+    },
     "↵ does this, and Paste takes its shortcut." : {
       "localizations" : {
         "de" : {
@@ -18388,6 +18391,9 @@
           }
         }
       }
+    },
+    "actions" : {
+
     },
     "Actions" : {
       "localizations" : {
@@ -27066,6 +27072,9 @@
         }
       }
     },
+    "ask" : {
+
+    },
     "Ask anything" : {
       "localizations" : {
         "de" : {
@@ -30402,6 +30411,9 @@
         }
       }
     },
+    "calculate" : {
+
+    },
     "Calculator" : {
       "comment" : "Section header above the calculator result; also a settings section",
       "localizations" : {
@@ -33227,6 +33239,9 @@
           }
         }
       }
+    },
+    "chats" : {
+
     },
     "Chats can't be saved on this Mac right now." : {
       "localizations" : {
@@ -39058,6 +39073,9 @@
         }
       }
     },
+    "command" : {
+
+    },
     "Command" : {
       "comment" : "MCP connection kind: a local executable, as opposed to HTTP",
       "localizations" : {
@@ -39217,6 +39235,7 @@
       }
     },
     "Command editor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -39580,6 +39599,9 @@
           }
         }
       }
+    },
+    "commands" : {
+
     },
     "Commands" : {
       "comment" : "Section heading over an extension's commands (noun)",
@@ -48613,6 +48635,9 @@
         }
       }
     },
+    "define" : {
+
+    },
     "Define Word" : {
       "localizations" : {
         "de" : {
@@ -53326,6 +53351,7 @@
       }
     },
     "Do math, convert units, or search your past calculations…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -55042,6 +55068,9 @@
           }
         }
       }
+    },
+    "emoji" : {
+
     },
     "Emoji" : {
       "comment" : "Noun used in “Pin %@” / “Unpin %@”",
@@ -58661,6 +58690,9 @@
         }
       }
     },
+    "event" : {
+
+    },
     "Event created" : {
       "localizations" : {
         "de" : {
@@ -58714,6 +58746,7 @@
       }
     },
     "Event editor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -61080,6 +61113,9 @@
         }
       }
     },
+    "files" : {
+
+    },
     "Files" : {
       "comment" : "Launcher list section header",
       "localizations" : {
@@ -61341,6 +61377,9 @@
         }
       }
     },
+    "filter" : {
+
+    },
     "Filter by category  ⌘P" : {
       "localizations" : {
         "de" : {
@@ -61447,6 +61486,7 @@
       }
     },
     "Filter files and folders by name…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -62329,6 +62369,9 @@
           }
         }
       }
+    },
+    "flight" : {
+
     },
     "Flight not found" : {
       "localizations" : {
@@ -76661,6 +76704,7 @@
       }
     },
     "Look up a word…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -78597,6 +78641,9 @@
         }
       }
     },
+    "meeting" : {
+
+    },
     "Meeting" : {
       "comment" : "Section header above a meeting card in the launcher",
       "localizations" : {
@@ -78651,6 +78698,7 @@
       }
     },
     "Meeting details" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -79065,6 +79113,9 @@
           }
         }
       }
+    },
+    "menu" : {
+
     },
     "Menu Bar" : {
       "comment" : "Badge: the command runs in the menu bar (noun)",
@@ -100776,6 +100827,9 @@
         }
       }
     },
+    "quicklink" : {
+
+    },
     "Quicklink" : {
       "comment" : "Shortcut owner name in an “already used by” conflict message",
       "localizations" : {
@@ -100934,6 +100988,7 @@
       }
     },
     "Quicklink editor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -101192,6 +101247,9 @@
           }
         }
       }
+    },
+    "quicklinks" : {
+
     },
     "Quicklinks" : {
       "localizations" : {
@@ -108834,6 +108892,9 @@
         }
       }
     },
+    "rooms" : {
+
+    },
     "Rooms" : {
       "comment" : "Saved multi-window arrangements (window-management feature name)",
       "localizations" : {
@@ -110658,6 +110719,9 @@
         }
       }
     },
+    "schedule" : {
+
+    },
     "Scheduled" : {
       "localizations" : {
         "de" : {
@@ -110813,6 +110877,9 @@
           }
         }
       }
+    },
+    "search" : {
+
     },
     "Search" : {
       "comment" : "Web-search pill in the chat composer; also a search placeholder",
@@ -111180,6 +111247,7 @@
       }
     },
     "Search chats…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111388,6 +111456,7 @@
       }
     },
     "Search custom commands…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111492,6 +111561,7 @@
       }
     },
     "Search emoji and symbols…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111596,6 +111666,7 @@
       }
     },
     "Search files and folders…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111648,6 +111719,7 @@
       }
     },
     "Search for actions…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111700,6 +111772,7 @@
       }
     },
     "Search for apps and commands…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -111908,6 +111981,7 @@
       }
     },
     "Search menu bar items…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112064,6 +112138,7 @@
       }
     },
     "Search open windows…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112272,6 +112347,7 @@
       }
     },
     "Search rooms, or name a new one…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112584,6 +112660,7 @@
       }
     },
     "Search snippets…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112792,6 +112869,7 @@
       }
     },
     "Search windows, or type an app to add…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112844,6 +112922,7 @@
       }
     },
     "Search your schedule…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -112896,6 +112975,7 @@
       }
     },
     "Search…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -119423,6 +119503,9 @@
         }
       }
     },
+    "snippet" : {
+
+    },
     "Snippet" : {
       "comment" : "Shortcut owner name in an “already used by” conflict message",
       "localizations" : {
@@ -119633,6 +119716,7 @@
       }
     },
     "Snippet editor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -119891,6 +119975,9 @@
           }
         }
       }
+    },
+    "snippets" : {
+
     },
     "Snippets" : {
       "comment" : "Placeholder menu section; also the feature name",
@@ -137499,6 +137586,7 @@
       }
     },
     "Type to filter entries…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -137810,6 +137898,9 @@
           }
         }
       }
+    },
+    "uninstall" : {
+
     },
     "Uninstall" : {
       "localizations" : {
@@ -143117,6 +143208,9 @@
           }
         }
       }
+    },
+    "windows" : {
+
     },
     "With a decimal comma, use ; to separate arguments." : {
       "localizations" : {

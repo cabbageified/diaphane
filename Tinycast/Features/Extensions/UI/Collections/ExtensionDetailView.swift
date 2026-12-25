@@ -95,7 +95,6 @@ struct ExtensionDetailView: View {
                 .padding(.bottom, metrics.spacing.xxl)
                 .hideNativeScrollers()
         }
-        .edgeDissolve()
         .thinScrollbar()
     }
 }

@@ -18,6 +18,7 @@ struct PaletteSearchField: View {
                         .font(Font(font))
                         .foregroundStyle(Theme.Colors.textTertiary)
                         .lineLimit(1)
+                        .padding(.leading, 2)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }

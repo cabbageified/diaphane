@@ -88,7 +88,6 @@ struct ExtensionListView: View {
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
-            .edgeDissolve()
             .thinScrollbar()
             .modifier(
                 ExtensionScroll { anchor in

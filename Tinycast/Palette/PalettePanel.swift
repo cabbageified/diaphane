@@ -121,7 +121,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             keyCode: UInt16(arrow.code))
     }
 
-    private static let caretColor = NSColor(Theme.Colors.textPrimary)
+    private static let caretColor = NSColor.systemBlue
 
     /// docs/features/palette.md#menu-open-input-freeze
     private func setSearchCaretHidden(_ hidden: Bool) {

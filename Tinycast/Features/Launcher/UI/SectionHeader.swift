@@ -10,6 +10,11 @@ struct SectionHeader: View {
     var configureHelp = String(localized: "Configure…")
 
     var body: some View {
+        EmptyView()
+    }
+
+    // Original section header preserved below for quick toggling.
+    private var legacyBody: some View {
         HStack(spacing: metrics.spacing.sm) {
             if let title {
                 Text(title)

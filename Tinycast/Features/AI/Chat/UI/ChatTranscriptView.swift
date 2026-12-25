@@ -149,7 +149,7 @@ private struct TranscriptScrollChrome: ViewModifier {
 
     func body(content: Content) -> some View {
         switch surface {
-        case .palette: content.edgeDissolve().thinScrollbar()
+        case .palette: content.thinScrollbar()
         case .window: content
         }
     }

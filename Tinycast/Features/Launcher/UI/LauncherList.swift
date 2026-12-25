@@ -243,7 +243,6 @@ struct LauncherList: View {
                         .scrollOriginAnchor()
                     }
                     .scrollBounceBehavior(widgetsOnly ? .basedOnSize : .automatic, axes: .vertical)
-                    .edgeDissolve()
                     .thinScrollbar()
                     // Snap to the origin on the first row so its header shows too.
                     .scrollFollowsSelection(
@@ -347,14 +346,16 @@ private struct AppRow: View {
                     CalendarBar(color: meeting.calendarColor)
                 }
             }
-            Text(app.name)
-                .font(metrics.typography.rowTitle)
-                .lineLimit(1)
-            if let subtitle = app.subtitle {
-                Text(subtitle)
-                    .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(app.name)
+                    .font(metrics.typography.rowTitle)
                     .lineLimit(1)
+                if let subtitle = app.subtitle {
+                    Text(subtitle)
+                        .font(.system(size: metrics.scaled(12)))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             }
             if let alias = aliases.alias(for: app.preferenceKey) {
                 Text(alias)
@@ -379,9 +380,7 @@ private struct AppRow: View {
                 if app.kind == .meeting {
                     MeetingEntryContent(entryID: app.id) { MeetingTiming(meeting: $0, now: $1) }
                 } else {
-                    Text(app.kindLabel)
-                        .font(metrics.typography.rowTrailing)
-                        .foregroundStyle(.secondary)
+                    EmptyView()
                 }
             }
         }

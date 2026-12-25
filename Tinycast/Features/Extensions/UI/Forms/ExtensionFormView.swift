@@ -47,7 +47,6 @@ struct ExtensionFormView: View {
                 .padding(.bottom, metrics.spacing.xxl)
             }
             .scrollClipDisabled()
-            .edgeDissolve()
             .focusEffectDisabled()
             .safeAreaInset(edge: .top, alignment: .leading, spacing: 0) {
                 if let message = form.validation?.message {

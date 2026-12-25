@@ -18,7 +18,10 @@ struct RightClickCatcher: NSViewRepresentable {
         @available(*, unavailable)
         required init?(coder: NSCoder) { fatalError() }
 
-        override func rightMouseDown(with event: NSEvent) { action() }
+        override func rightMouseDown(with event: NSEvent) {
+            NativeMenuPresenter.recordRightClick(at: NSEvent.mouseLocation)
+            action()
+        }
 
         override func hitTest(_ point: NSPoint) -> NSView? {
             switch NSApp.currentEvent?.type {
@@ -52,6 +55,7 @@ struct RightClickLocationCatcher: NSViewRepresentable {
         override var isFlipped: Bool { true }
 
         override func rightMouseDown(with event: NSEvent) {
+            NativeMenuPresenter.recordRightClick(at: NSEvent.mouseLocation)
             action(convert(event.locationInWindow, from: nil))
         }
 

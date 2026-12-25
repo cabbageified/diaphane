@@ -111,7 +111,6 @@ struct FlightInformation: View {
             .padding(.trailing, metrics.spacing.md)
             .hideNativeScrollers()
         }
-        .overflowFade(includingTop: true)
         .thinScrollbar()
     }
 

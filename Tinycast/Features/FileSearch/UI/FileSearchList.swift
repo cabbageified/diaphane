@@ -39,7 +39,6 @@ struct FileSearchList: View {
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
-            .edgeDissolve()
             .thinScrollbar()
             .scrollFollowsSelection(
                 scroll, row: selectedID, atOrigin: firstRowSelected, proxy: proxy)
@@ -101,25 +100,23 @@ struct FileSearchRow: View {
                 }
             }
             .frame(width: metrics.size.resultRowIcon, height: metrics.size.resultRowIcon)
-            label
-                .font(metrics.typography.rowTitle)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .layoutPriority(1)
-            if showsLocation {
-                Text(result.parentPath)
-                    .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                label
+                    .font(metrics.typography.rowTitle)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                if showsLocation {
+                    Text(result.parentPath)
+                        .font(.system(size: metrics.scaled(12)))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
             }
+            .layoutPriority(1)
             Spacer(minLength: 0)
             SlotChordReveal(slot: slot) {
-                if showsLocation {
-                    Text(result.isDirectory ? "Folder" : "File")
-                        .font(metrics.typography.rowTrailing)
-                        .foregroundStyle(.secondary)
-                }
+                EmptyView()
             }
         }
         .padding(.horizontal, metrics.spacing.md)

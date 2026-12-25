@@ -161,7 +161,7 @@ struct InterfaceMetrics: Equatable, Sendable {
                 : .system(size: scaledPoints(Theme.Typography.headerIconSize, scale), weight: .medium)
         }
 
-        var rowTitle: Font { font(Theme.Typography.rowTitle, .body) }
+        var rowTitle: Font { scale == 1 ? Theme.Typography.rowTitle : .system(size: scaledPoints(15, scale), weight: .medium) }
         var rowTrailing: Font { font(Theme.Typography.rowTrailing, .callout) }
         var sectionHeader: Font { font(Theme.Typography.sectionHeader, .subheadline, .medium) }
         var panelTitle: Font { font(Theme.Typography.panelTitle, .headline) }

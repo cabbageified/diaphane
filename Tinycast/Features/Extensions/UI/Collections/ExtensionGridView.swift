@@ -85,7 +85,6 @@ struct ExtensionGridView: View {
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
-            .edgeDissolve()
             .thinScrollbar()
             .modifier(
                 ExtensionScroll { anchor in

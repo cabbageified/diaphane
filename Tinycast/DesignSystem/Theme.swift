@@ -37,7 +37,7 @@ enum Theme {
 
     enum Radius {
         static let panel: CGFloat = 26
-        static let row: CGFloat = 10
+        static let row: CGFloat = 11
         static let formField: CGFloat = 10
         /// Emoji tiles are roomier than list rows, so their corners take one larger step.
         static let emojiCell: CGFloat = 12
@@ -68,7 +68,7 @@ enum Theme {
     }
 
     enum Size {
-        static let panelWidth: CGFloat = 750
+        static let panelWidth: CGFloat = 638
         static let extensionPreviewPaneMinimumWidth: CGFloat = 300
         static let extensionMetadataWidth: CGFloat = 232
         static let extensionMarkdownImageHeight: CGFloat = 160
@@ -99,13 +99,13 @@ enum Theme {
         /// Fraction of visible height above the palette's top edge; it grows downward.
         static let paletteTopMarginFraction: CGFloat = 0.18
         /// The search row; padded alike above and below, it is the compact bar's whole height.
-        static let headerHeight: CGFloat = 36
+        static let headerHeight: CGFloat = 40
         /// Fixed slot for the header glyph, so the field starts at one x in every mode.
         static let headerIconSlot: CGFloat = 22
         /// The narrowest a strip squeezes the search field to: the caret and a few characters.
         static let searchFieldMinWidth: CGFloat = 60
         /// Room above the search row, constant so typing never shifts the bar.
-        static let headerPadding: CGFloat = 10
+        static let headerPadding: CGFloat = 11
         static let compactHeight: CGFloat = headerHeight + headerPadding * 2
         static let widgetRowHeight: CGFloat = 64
         /// Native glass contours and interaction effects draw outside their layout bounds.
@@ -124,8 +124,8 @@ enum Theme {
         /// The unit a form's text area counts its minimum height in, so it scales with the interface.
         static let textAreaUnit: CGFloat = 44
         static let barButtonHeight: CGFloat = 28
-        static let rowIcon: CGFloat = 24
-        static let resultRowIcon: CGFloat = 26
+        static let rowIcon: CGFloat = 28
+        static let resultRowIcon: CGFloat = 28
         static let colorDot: CGFloat = 8
         static let calendarBarWidth: CGFloat = 3
         static let calendarBarHeight: CGFloat = 18
@@ -157,7 +157,7 @@ enum Theme {
         static let dropHintDash: CGFloat = 6
         /// The uninstall list's leading checkbox / lock glyph.
         static let checkbox: CGFloat = 16
-        static let clipboardListWidth: CGFloat = 290
+        static let clipboardListWidth: CGFloat = 220
         /// Symmetric clearance between the emoji grid and both panel edges.
         static let emojiGridInset: CGFloat = 16
         /// An extension's one- and two-column grids would otherwise draw cells taller than the panel.
@@ -390,13 +390,13 @@ enum Theme {
     }
 
     enum Typography {
-        static let searchFieldSize: CGFloat = 20
+        static let searchFieldSize: CGFloat = 23
         /// `NSFont` is not `Sendable`, hence the isolation; every reader is a view anyway.
         @MainActor static let searchFieldNSFont = NSFont.systemFont(
             ofSize: searchFieldSize, weight: .regular)
         static let headerIconSize: CGFloat = 18
         static let headerIcon = Font.system(size: headerIconSize, weight: .medium)
-        static let rowTitle = Font.body
+        static let rowTitle = Font.system(size: 15, weight: .medium)
         static let rowTrailing = Font.callout
         static let sectionHeader = Font.subheadline.weight(.medium)
         /// A borderless panel's own title, which names the surface rather than a section inside it.
@@ -613,7 +613,7 @@ enum Theme {
             adaptive(dark: .srgbInk(1, alpha: dark), light: .srgbInk(0, alpha: light))
         }
 
-        static let panelScrim = adaptive(dark: .srgbInk(0, alpha: 0.40), light: .srgbInk(1, alpha: 0.55))
+        static let panelScrim = adaptive(dark: .srgbInk(0.18, alpha: 0.34), light: .srgbInk(1, alpha: 0.52))
         static let dialogDimming = adaptive(
             dark: .srgbInk(0, alpha: 0.34), light: .srgbInk(0, alpha: 0.34))
         /// Find's marks, the Mac's own yellow: every match faint, the current one solid.
@@ -630,7 +630,7 @@ enum Theme {
             dark: .srgbInk(0, alpha: 0.18), light: .srgbInk(0, alpha: 0.18))
 
         /// Selection fill, shared by every list so they look identical.
-        static let selection = ramp(dark: 0.10, light: 0.09)
+        static let selection = ramp(dark: 0.16, light: 0.14)
         static let rowHover = ramp(dark: 0.05, light: 0.045)
         static let emojiCell = ramp(dark: 0.045, light: 0.04)
         static let emojiHoverBorder = ramp(dark: 0.42, light: 0.34)
@@ -638,7 +638,7 @@ enum Theme {
         static let emojiInnerBorder = adaptive(
             dark: .srgbInk(0, alpha: 0.72), light: .srgbInk(1, alpha: 0.72))
         static let menuHover = ramp(dark: 0.10, light: 0.09)
-        static let separator = ramp(dark: 0.10, light: 0.12)
+        static let separator = ramp(dark: 0.14, light: 0.14)
         /// Small control surfaces: kbd chips, glyph tiles.
         static let controlSurface = ramp(dark: 0.10, light: 0.08)
         static let controlHover = ramp(dark: 0.16, light: 0.14)
