@@ -19,14 +19,15 @@ struct ModalActionButtonStyle: ButtonStyle {
         @State private var hovered = false
 
         var body: some View {
+            let shape = RoundedRectangle(cornerRadius: CGFloat(11), style: .continuous)
             configuration.label
-                .font(metrics.typography.rowTrailing)
+                .font(.system(size: metrics.scaled(13.5), weight: role == .primary ? .semibold : .medium))
                 .foregroundStyle(labelColor)
-                .padding(.horizontal, metrics.spacing.xl)
+                .padding(.horizontal, metrics.spacing.lg)
                 .frame(maxWidth: fillsWidth ? .infinity : nil)
-                .frame(height: metrics.size.dialogButtonHeight)
-                .contentShape(Capsule())
-                .background(Capsule().fill(fill))
+                .frame(height: CGFloat(36))
+                .contentShape(shape)
+                .background(shape.fill(fill))
                 .animation(.easeOut(duration: Theme.Duration.hover), value: hovered)
                 .opacity(isEnabled ? 1 : 0.45)
                 .onHover { hovered = $0 }
@@ -35,32 +36,44 @@ struct ModalActionButtonStyle: ButtonStyle {
         private var fill: Color {
             switch role {
             case .primary:
-                Theme.Colors.primaryAction.opacity(accentOpacity)
-            case .destructive:
-                Theme.Colors.destructive.opacity(accentOpacity)
-            case .standard, .cancel:
                 if configuration.isPressed {
-                    Theme.Colors.controlPressed
+                    return Color.white.opacity(0.30)
                 } else if hovered {
-                    Theme.Colors.controlHover
+                    return Color.white.opacity(0.24)
                 } else {
-                    Theme.Colors.controlSurface
+                    return Color.white.opacity(0.18)
+                }
+            case .destructive:
+                if configuration.isPressed {
+                    return Theme.Colors.destructive.opacity(0.95)
+                } else if hovered {
+                    return Theme.Colors.destructive.opacity(0.85)
+                } else {
+                    return Theme.Colors.destructive.opacity(0.75)
+                }
+            case .standard:
+                if configuration.isPressed {
+                    return Color.white.opacity(0.22)
+                } else if hovered {
+                    return Color.white.opacity(0.16)
+                } else {
+                    return Color.white.opacity(0.12)
+                }
+            case .cancel:
+                if configuration.isPressed {
+                    return Color.white.opacity(0.16)
+                } else if hovered {
+                    return Color.white.opacity(0.12)
+                } else {
+                    return Color.white.opacity(0.08)
                 }
             }
         }
 
-        private var accentOpacity: Double {
-            if configuration.isPressed { return 0.36 }
-            if hovered { return 0.28 }
-            return 0.20
-        }
-
         private var labelColor: Color {
             switch role {
-            case .standard: .primary
-            case .primary: Theme.Colors.primaryAction
-            case .cancel: Theme.Colors.textSecondary
-            case .destructive: Theme.Colors.destructive
+            case .primary, .destructive, .standard: .white
+            case .cancel: Color.white.opacity(0.85)
             }
         }
     }

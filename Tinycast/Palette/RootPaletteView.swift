@@ -843,7 +843,9 @@ struct RootPaletteView: View {
             headerGutter(width: metrics.spacing.xxl)
             // Keep the back button on sub-screens; hide on root/inline minimal screens.
             if vm.mode != .launcher && vm.mode != .clipboard && vm.mode != .emoji
-                && vm.mode != .fileSearch && vm.mode != .commandOutput {
+                && vm.mode != .fileSearch && vm.mode != .commandOutput
+                && vm.mode != .dictionary && vm.mode != .uninstall && vm.mode != .ai
+                && vm.mode != .snippets && vm.mode != .snippetEditor {
                 HeaderBackButton(help: backHelp, action: goBack)
                 headerGutter(width: metrics.spacing.xl)
             }

@@ -83,7 +83,7 @@ final class DialogController: NSObject, NSWindowDelegate {
     func notice(title: String, message: String, symbol: String, tone: DialogTone) async {
         let request = DialogRequest(
             title: title, message: message, symbol: symbol, tone: tone,
-            actions: [DialogAction(title: String(localized: "OK"), role: .cancel)], defaultIndex: 0,
+            actions: [DialogAction(title: String(localized: "OK"), role: .standard)], defaultIndex: 0,
             cancelIndex: 0)
         _ = await present(request)
     }
@@ -184,7 +184,7 @@ final class DialogController: NSObject, NSWindowDelegate {
         onPresentationChanged(true)
         let width =
             switch request.accessory {
-            case nil, .volume: metrics.size.dialogCompactWidth
+            case nil, .volume: CGFloat(270)
             case .snippetArguments(let arguments) where arguments.asksOnlyForChoices:
                 metrics.size.dialogCompactWidth
             case .applications, .snippetArguments, .clipboardText: metrics.size.dialogWidth
@@ -196,7 +196,7 @@ final class DialogController: NSObject, NSWindowDelegate {
                     self?.finish(index, for: id)
                 }),
             width: width, minHeight: 0)
-        let panel = DialogPanel(content: content, cornerRadius: metrics.radius.panel)
+        let panel = DialogPanel(content: content, cornerRadius: CGFloat(24))
         if openPage != nil {
             panel.isMovableByWindowBackground = true
             panel.hidesOnDeactivate = false

@@ -30,8 +30,9 @@ struct VolumeHUDView: View {
         .padding(.vertical, metrics.spacing.xxl)
         .padding(.horizontal, metrics.spacing.xl)
         .frame(width: metrics.size.hudWidth, height: metrics.size.hudHeight)
-        .background(Theme.Colors.panelScrim)
-        .background(GlassEffectView())
+        .background {
+            Color.clear.glassEffect(.regular, in: Rectangle())
+        }
         .clipShape(RoundedRectangle(cornerRadius: metrics.radius.dialog, style: .continuous))
         .panelEntrance()
         .animation(.easeOut(duration: Theme.Duration.exit), value: state.audio)

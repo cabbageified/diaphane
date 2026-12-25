@@ -2008,6 +2008,9 @@
         }
       }
     },
+    "%@ =" : {
+
+    },
     "%@ already exists. Import applies its settings here; Replace overwrites it with the current ones." : {
       "localizations" : {
         "de" : {

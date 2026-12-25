@@ -47,30 +47,63 @@ struct CalculatorCard: View {
         return Group {
             switch result.payload {
             case .value(let display, _):
-                HStack(spacing: 0) {
-                    LeadCardColumn(
-                        text: CalcSyntax.highlighted(result.expression),
-                        badge: result.sourceBadge)
-                    Image(systemName: "arrow.right")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                    LeadCardColumn(
-                        text: CalcSyntax.highlighted(display), badge: result.targetBadge,
-                        weight: .semibold)
+                HStack(alignment: .center, spacing: metrics.spacing.md) {
+                    VStack(alignment: .leading, spacing: CGFloat(4)) {
+                        Text("\(result.expression) =")
+                            .font(.system(size: metrics.scaled(13), weight: .medium))
+                            .foregroundStyle(Theme.Colors.textSecondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text(display)
+                            .font(.system(size: metrics.scaled(26), weight: .bold))
+                            .foregroundStyle(Theme.Colors.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    Spacer(minLength: metrics.spacing.md)
+                    CalculatorCopyButton {
+                        core.calculatorCoordinator.copyCalculatorResult(result)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
             case .error(let message):
                 CalculatorMessage(message: message, result: result, status: status)
             }
         }
-        .padding(.horizontal, metrics.spacing.xl)
-        .padding(.vertical, metrics.spacing.xxxl)
+        .padding(.horizontal, metrics.spacing.lg)
+        .padding(.vertical, metrics.spacing.md)
         .overlay(alignment: .bottomTrailing) {
             if let status, !status.isPending {
                 RatesFreshness(feeds: result.rateFeeds, status: status)
             }
         }
         .leadCard(selected: selected)
+    }
+}
+
+private struct CalculatorCopyButton: View {
+    @Environment(\.metrics) private var metrics
+    let action: () -> Void
+    @State private var copied = false
+
+    var body: some View {
+        Button(action: {
+            action()
+            copied = true
+        }) {
+            Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                .font(.system(size: metrics.scaled(13), weight: .medium))
+                .foregroundStyle(copied ? Theme.Colors.success : Theme.Colors.textSecondary)
+                .frame(width: metrics.scaled(30), height: metrics.scaled(30))
+                .background(Circle().fill(Theme.Colors.controlSurface))
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Copy Answer"))
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(Theme.Duration.copyFeedback))
+            copied = false
+        }
     }
 }
 

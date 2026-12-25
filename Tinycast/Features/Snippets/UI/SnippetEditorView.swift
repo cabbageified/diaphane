@@ -18,8 +18,8 @@ struct SnippetEditorView: View {
                 templateEditor
                 properties
             }
-            .padding(.horizontal, metrics.spacing.xxxl * 2)
-            .padding(.vertical, metrics.spacing.md)
+            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.vertical, metrics.spacing.lg)
         }
         .scrollClipDisabled()
         .disabled(editor.isSaving)

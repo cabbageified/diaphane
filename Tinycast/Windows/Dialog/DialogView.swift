@@ -28,20 +28,24 @@ struct DialogView: View {
     @State private var tookFirstFocus = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: metrics.radius.panel, style: .continuous)
-        VStack(alignment: .leading, spacing: metrics.spacing.xxl) {
-            VStack(alignment: .leading, spacing: metrics.spacing.xxl) {
+        let isStandardAlert = request.accessory == nil
+        let shape = RoundedRectangle(cornerRadius: CGFloat(24), style: .continuous)
+        VStack(alignment: isStandardAlert ? .center : .leading, spacing: metrics.spacing.lg) {
+            VStack(alignment: isStandardAlert ? .center : .leading, spacing: metrics.spacing.md) {
                 if let symbol = request.symbol {
                     DialogSymbol(name: symbol, tone: request.tone)
+                        .frame(maxWidth: isStandardAlert ? .infinity : nil, alignment: isStandardAlert ? .center : .leading)
                 }
 
-                VStack(alignment: .leading, spacing: metrics.spacing.sm) {
+                VStack(alignment: isStandardAlert ? .center : .leading, spacing: CGFloat(6)) {
                     Text(request.title)
-                        .font(metrics.typography.panelTitle)
+                        .font(.system(size: metrics.scaled(15), weight: .bold))
+                        .multilineTextAlignment(isStandardAlert ? .center : .leading)
                     if let message = request.message {
                         Text(message)
-                            .font(metrics.typography.rowTitle)
+                            .font(.system(size: metrics.scaled(12.5)))
                             .foregroundStyle(Theme.Colors.textSecondary)
+                            .multilineTextAlignment(isStandardAlert ? .center : .leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -60,23 +64,43 @@ struct DialogView: View {
                 case nil: EmptyView()
                 }
             }
-            .padding(.horizontal, metrics.spacing.xs)
+            .padding(.horizontal, isStandardAlert ? CGFloat(4) : metrics.spacing.xs)
             .padding(.top, metrics.spacing.xs)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: isStandardAlert ? .center : .leading)
 
             actions
                 .onChange(of: focusedAction, initial: true) { _, action in
                     redirectFirstFocus(action)
                 }
         }
-        .padding(metrics.spacing.dialogInset)
-        .frame(width: width, alignment: .leading)
-        .background(Theme.Colors.panelScrim, in: shape)
-        .background { Color.clear.glassEffect(.regular, in: shape) }
+        .padding(CGFloat(20))
+        .frame(width: width, alignment: isStandardAlert ? .center : .leading)
+        .background { Color.clear.glassEffect(.regular, in: Rectangle()) }
+        .clipShape(shape)
     }
 
     @ViewBuilder private var actions: some View {
-        if request.actions.count == 2 {
+        if request.accessory == nil && request.actions.count == 2 {
+            VStack(spacing: CGFloat(8)) {
+                DialogButton(
+                    action: request.actions[request.defaultIndex],
+                    isDefault: true,
+                    shortcut: shortcut(for: request.defaultIndex),
+                    singleLine: true,
+                    onActivate: { onChoose(request.defaultIndex) }
+                )
+                .focused($focusedAction, equals: request.defaultIndex)
+
+                DialogButton(
+                    action: request.actions[request.cancelIndex],
+                    isDefault: false,
+                    shortcut: shortcut(for: request.cancelIndex),
+                    singleLine: true,
+                    onActivate: { onChoose(request.cancelIndex) }
+                )
+                .focused($focusedAction, equals: request.cancelIndex)
+            }
+        } else if request.actions.count == 2 {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: metrics.spacing.md) { actionButtons(singleLine: true) }
                 VStack(spacing: metrics.spacing.md) { actionButtons(singleLine: false) }
@@ -137,20 +161,14 @@ private struct DialogSymbol: View {
     let tone: DialogTone
 
     var body: some View {
-        SymbolImage(name: name, size: metrics.size.dialogSymbol, monochrome: true)
+        SymbolImage(name: name, size: metrics.scaled(44), monochrome: true)
+            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(symbolTint)
-            .frame(
-                width: metrics.size.dialogSymbolContainer,
-                height: metrics.size.dialogSymbolContainer
-            )
-            .background(
-                RoundedRectangle(cornerRadius: metrics.radius.dialogSymbol, style: .continuous)
-                    .fill(tone.tileFill))
+            .frame(width: metrics.scaled(52), height: metrics.scaled(52))
     }
 
-    /// Neutral glyphs need the same legibility as a key-cap symbol; semantic colours stay intact.
     private var symbolTint: Color {
-        tone == .neutral ? Theme.Colors.textSecondary : tone.tint
+        tone == .neutral ? Color.accentColor : tone.tint
     }
 }
 
