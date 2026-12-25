@@ -154,6 +154,7 @@ private struct ClipboardRow: View {
             Spacer(minLength: 0)
             SlotChordReveal(slot: slot)
         }
+        .frame(minHeight: metrics.scaled(35))
         .padding(.horizontal, metrics.spacing.md)
         .padding(.vertical, metrics.spacing.sm)
         .background(
@@ -298,9 +299,9 @@ struct ClipboardPreview: View {
                 ClipboardInfoSection(item: item, imageURL: store.imageURL(for: item))
             }
             .padding(.leading, 14)
-            .padding(.trailing, 16)
-            .padding(.top, 10)
-            .padding(.bottom, 12)
+            .padding(.trailing, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         } else {
             Color.clear
         }

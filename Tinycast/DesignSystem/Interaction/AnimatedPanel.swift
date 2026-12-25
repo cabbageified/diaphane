@@ -6,6 +6,10 @@ protocol AnimatedPanel: NSPanel {}
 
 extension AnimatedPanel {
     func followMotion() {
-        animationBehavior = Motion.isEnabled ? .documentWindow : .none
+        if self is PalettePanel {
+            animationBehavior = .none
+        } else {
+            animationBehavior = Motion.isEnabled ? .documentWindow : .none
+        }
     }
 }

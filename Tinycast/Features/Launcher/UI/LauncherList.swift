@@ -384,6 +384,7 @@ private struct AppRow: View {
                 }
             }
         }
+        .frame(minHeight: metrics.scaled(35))
         .padding(.horizontal, metrics.spacing.md)
         .padding(.vertical, metrics.spacing.sm)
         .background(

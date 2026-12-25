@@ -33,9 +33,9 @@ struct FileSearchList: View {
                             .onRightClick { onActions(result) }
                     }
                 }
-                .padding(.horizontal, metrics.spacing.md)
-                .padding(.top, metrics.spacing.xs)
-                .padding(.bottom, metrics.spacing.md)
+                .padding(.horizontal, metrics.spacing.xl)
+                .padding(.top, metrics.spacing.sm)
+                .padding(.bottom, 16)
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
@@ -119,6 +119,7 @@ struct FileSearchRow: View {
                 EmptyView()
             }
         }
+        .frame(minHeight: metrics.scaled(35))
         .padding(.horizontal, metrics.spacing.md)
         .padding(.vertical, metrics.spacing.sm)
         .background(

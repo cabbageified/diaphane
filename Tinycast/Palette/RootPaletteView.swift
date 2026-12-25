@@ -31,6 +31,8 @@ struct RootPaletteView: View {
     @FocusState private var argumentFocused: String?
     /// Which in-window menu is open; at most one, so the state cannot disagree with itself.
     @State private var openMenu: OpenMenu?
+    @State private var summonScale: CGFloat = 1
+    @State private var summonOpacity: Double = 1
     @State private var actionSubmenus: [String] = []
     /// Sampled once by `openActions`, so the running-only rows can't appear while the menu is up.
     @State private var selectionIsRunning = false
@@ -113,6 +115,10 @@ struct RootPaletteView: View {
             return CustomCommandEditorScreen(
                 coordinator: core.customCommandCoordinator, openMenuCorner: menuCorner,
                 openInputMenu: openInputOptions)
+        case .commandOutput:
+            return CommandOutputScreen(
+                presenter: core.customCommandCoordinator.commandOutputPresenter,
+                core: core, vm: vm)
         case .customCommands:
             return CustomCommandListScreen(
                 store: core.customCommands, coordinator: core.customCommandCoordinator,
@@ -168,7 +174,7 @@ struct RootPaletteView: View {
             items: ClipboardFilter.allCases.enumerated().map { index, filter in
                 PopoverMenuItem(
                     title: filter.title, systemImage: filter.systemImage,
-                    startsSection: index == 1
+                    startsSection: index == 1, isCurrent: filter == vm.clipboardFilter
                 ) {
                     vm.clipboardFilter = filter
                 }
@@ -178,7 +184,10 @@ struct RootPaletteView: View {
     private var fileSearchFilterContent: PopoverMenuContent {
         PopoverMenuContent(
             items: FileSearchFilter.allCases.map { filter in
-                PopoverMenuItem(title: filter.title, systemImage: filter.systemImage) {
+                PopoverMenuItem(
+                    title: filter.title, systemImage: filter.systemImage,
+                    isCurrent: filter == vm.fileSearchFilter
+                ) {
                     vm.fileSearchFilter = filter
                 }
             })
@@ -190,7 +199,7 @@ struct RootPaletteView: View {
             items: EmojiCategoryFilter.allCases.enumerated().map { index, filter in
                 PopoverMenuItem(
                     title: filter.title, systemImage: filter.systemImage,
-                    startsSection: index == 1
+                    startsSection: index == 1, isCurrent: filter == vm.emojiCategoryFilter
                 ) {
                     vm.emojiCategoryFilter = filter
                 }
@@ -200,7 +209,10 @@ struct RootPaletteView: View {
     private var dictionaryScopeContent: PopoverMenuContent {
         PopoverMenuContent(
             items: DictionaryScope.allCases.map { scope in
-                PopoverMenuItem(title: scope.title, systemImage: scope.systemImage) {
+                PopoverMenuItem(
+                    title: scope.title, systemImage: scope.systemImage,
+                    isCurrent: scope == dictionary.scope
+                ) {
                     dictionary.select(scope)
                 }
             })
@@ -329,7 +341,7 @@ struct RootPaletteView: View {
         let screen = screen
         let count = screen.rows.count
         let isCompactPill = presentation == .compactBar
-        let panelRadius = isCompactPill ? metrics.size.compactHeight / 2 : metrics.radius.panel
+        let panelRadius = metrics.size.compactHeight / 2
         let renderingOutset = presentation.renderingOutset
         let sel = vm.clampedSelection(rowCount: count)
         let canAct = count > 0 || screen.actsWithoutRows
@@ -387,9 +399,10 @@ struct RootPaletteView: View {
                 .clipShape(
                     RoundedRectangle(
                         cornerRadius: panelRadius, style: .continuous
-                    )
-                    .inset(by: -renderingOutset)))
+                    )))
         )
+        .scaleEffect(summonScale)
+        .opacity(summonOpacity)
         .padding(renderingOutset)
         .onChange(of: widgetMenuSource(for: screen)) { old, new in
             if old != nil, widgetActions != nil, new != old { closeMenus() }
@@ -545,6 +558,16 @@ struct RootPaletteView: View {
                 searchFocused = !screen.hidesSearchField
                 land()
                 focusPendingArgument()
+                triggerSummonBounce()
+            }
+            .onChange(of: vm.isVisible) { _, visible in
+                if visible {
+                    triggerSummonBounce()
+                } else if Motion.isEnabled {
+                    withAnimation(.easeOut(duration: Theme.Duration.exit)) {
+                        summonScale = 1.07
+                    }
+                }
             }
             .modifier(SearchFieldHiding(hidden: hidesSearchField, apply: applySearchFieldHiding))
             .onChange(of: presentation) {
@@ -818,8 +841,9 @@ struct RootPaletteView: View {
         HStack(alignment: .center, spacing: 0) {
             // Matches the list rows and section headers' own indent below.
             headerGutter(width: metrics.spacing.xxl)
-            // Keep the back button on sub-screens; hide on launcher, clipboard, and emoji.
-            if vm.mode != .launcher && vm.mode != .clipboard && vm.mode != .emoji {
+            // Keep the back button on sub-screens; hide on root/inline minimal screens.
+            if vm.mode != .launcher && vm.mode != .clipboard && vm.mode != .emoji
+                && vm.mode != .fileSearch && vm.mode != .commandOutput {
                 HeaderBackButton(help: backHelp, action: goBack)
                 headerGutter(width: metrics.spacing.xl)
             }
@@ -866,6 +890,11 @@ struct RootPaletteView: View {
             if !isCollapsed, vm.mode == .extensionCommand {
                 extensionFilterButton
             }
+            if !isCollapsed, vm.mode == .commandOutput {
+                headerGutter(width: metrics.spacing.md)
+                CommandOutputHeaderActions(
+                    presenter: core.customCommandCoordinator.commandOutputPresenter)
+            }
             if !isCollapsed, vm.mode == .ai {
                 headerGutter(width: metrics.spacing.md)
                 AIModelButton(
@@ -882,15 +911,27 @@ struct RootPaletteView: View {
                 }
             }
             if isCollapsed { UpdatePill() }
-            // The slack above and below, so the pill stays concentric with the capsule.
+            // Concentric 17pt trailing margin when a circular filter button is shown; 20pt otherwise.
             headerGutter(
-                width: metrics.spacing.xxl)
+                width: headerHasTrailingIconButton
+                    ? (metrics.size.compactHeight - metrics.size.barButtonHeight) / 2
+                    : metrics.spacing.xxl)
         }
         // Identical metrics in both states, so typing can't move the search bar.
         .frame(height: metrics.size.headerHeight)
         .padding(.top, metrics.size.headerPadding)
         .padding(.bottom, metrics.size.headerPadding)
         .frame(maxWidth: .infinity)
+    }
+
+    private var headerHasTrailingIconButton: Bool {
+        guard !isCollapsed else { return false }
+        switch vm.mode {
+        case .clipboard, .fileSearch, .emoji, .commandOutput: return true
+        case .dictionary: return dictionary.hasThesaurus
+        case .extensionCommand: return extensionScreen.filter != nil
+        default: return false
+        }
     }
 
     /// Whichever screen offers one; the compact bar has no room for it.
@@ -1253,31 +1294,84 @@ struct RootPaletteView: View {
         syncMenuPanel(presenting: false)
     }
 
+    private func triggerSummonBounce() {
+        guard Motion.isEnabled else {
+            summonScale = 1
+            summonOpacity = 1
+            return
+        }
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t) {
+            summonScale = 1.07
+            summonOpacity = 0
+        }
+        DispatchQueue.main.async {
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.68)) {
+                summonScale = 1
+            }
+            withAnimation(.easeOut(duration: 0.13)) {
+                summonOpacity = 1
+            }
+        }
+    }
+
     private func syncMenuPanel(presenting: Bool) {
         guard let content = menuContent, let corner = menuCorner else {
             menuPanel.hide()
             return
         }
-        if openMenu == .actions || openMenu == .app {
-            guard presenting, let hostWindow else { return }
-            let popover: PopoverMenuContent?
-            if openMenu == .app {
-                popover = appMenuContent
-            } else if let widgetActions {
-                popover = widgetActions
+        let nativePopover: PopoverMenuContent?
+        let isFilterMenu: Bool
+        switch openMenu {
+        case .app:
+            nativePopover = appMenuContent
+            isFilterMenu = false
+        case .actions:
+            if let widgetActions {
+                nativePopover = widgetActions
             } else {
                 let screen = screen
-                popover = screen.actions(at: selection(in: screen))?.submenu(at: actionSubmenus)
+                nativePopover = screen.actions(at: selection(in: screen))?.submenu(at: actionSubmenus)
             }
-            guard let popover else {
+            isFilterMenu = false
+        case .clipboardFilter:
+            nativePopover = clipboardFilterContent
+            isFilterMenu = true
+        case .fileSearchFilter:
+            nativePopover = fileSearchFilterContent
+            isFilterMenu = true
+        case .emojiCategory:
+            nativePopover = emojiCategoryContent
+            isFilterMenu = true
+        case .dictionaryScope:
+            nativePopover = dictionaryScopeContent
+            isFilterMenu = true
+        case .extensionFilter:
+            nativePopover = extensionScreen.filterMenu(metrics: metrics)
+            isFilterMenu = true
+        default:
+            nativePopover = nil
+            isFilterMenu = false
+        }
+        if nativePopover != nil || isFilterMenu || openMenu == .actions || openMenu == .app {
+            guard presenting, let hostWindow else { return }
+            guard let popover = nativePopover else {
                 closeMenus()
                 return
             }
             let rightClickPoint = NativeMenuPresenter.consumeRecentRightClick()
+            let placement: NativeMenuPresenter.Placement =
+                if isFilterMenu {
+                    .topTrailing
+                } else if let rightClickPoint {
+                    .cursor(rightClickPoint)
+                } else {
+                    .bottomTrailing
+                }
             DispatchQueue.main.async {
                 NativeMenuPresenter.present(
-                    content: popover, in: hostWindow, atScreenPoint: rightClickPoint,
-                    onDismiss: closeMenus)
+                    content: popover, in: hostWindow, placement: placement, onDismiss: closeMenus)
             }
             return
         }

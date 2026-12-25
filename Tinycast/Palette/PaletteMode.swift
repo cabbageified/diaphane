@@ -17,6 +17,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case eventEditor
     case customCommandEditor
     case customCommands
+    case commandOutput
     /// One meeting's read-only page, pushed from that meeting's own actions.
     case meetingDetails
     case flightDetails
@@ -51,7 +52,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .roomWindows: return "macwindow.badge.plus"
         case .schedule: return "calendar"
         case .eventEditor: return "calendar.badge.plus"
-        case .customCommandEditor, .customCommands: return CustomCommand.sfSymbol
+        case .customCommandEditor, .customCommands, .commandOutput: return CustomCommand.sfSymbol
         case .meetingDetails: return "calendar"
         case .flightDetails: return LauncherWidget.flightTracker.symbol
         case .uninstall: return "trash"
@@ -78,6 +79,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .eventEditor: return String(localized: "event")
         case .customCommandEditor: return String(localized: "command")
         case .customCommands: return String(localized: "commands")
+        case .commandOutput: return String(localized: "run")
         case .meetingDetails: return String(localized: "meeting")
         case .flightDetails: return String(localized: "flight")
         case .uninstall: return String(localized: "uninstall")

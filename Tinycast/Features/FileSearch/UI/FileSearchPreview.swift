@@ -9,16 +9,14 @@ struct FileSearchPreview: View {
     var body: some View {
         if let result {
             VStack(alignment: .leading, spacing: 0) {
-                // Sized before the block below it, which then scrolls in whatever is left.
                 FileSearchPreviewStage(result: result)
-                    .aspectRatio(Theme.Size.previewAspectRatio, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
-                    .layoutPriority(1)
-                ScrollView {
-                    FileSearchInfoSection(result: result)
-                }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                FileSearchInfoSection(result: result)
             }
-            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.leading, 14)
+            .padding(.trailing, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         } else {
             Color.clear
         }
@@ -39,7 +37,6 @@ private struct FileSearchPreviewStage: View {
     var body: some View {
         stage
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.top, metrics.spacing.xl)
     }
 
     /// Unmounting is the teardown: an ordered-out panel keeps its tree.
@@ -89,26 +86,40 @@ private struct FileSearchInfoSection: View {
     }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-            Text("Information")
-                .font(metrics.typography.sectionHeader)
+        HStack(spacing: 6) {
+            Text(summaryLine)
+                .font(.system(size: 12))
                 .foregroundStyle(.secondary)
-            VStack(spacing: 0) {
-                let rows = self.rows
-                ForEach(rows) { row in
-                    if row.id != rows.first?.id { Divider() }
-                    HStack(spacing: metrics.spacing.sm) {
-                        Text(row.label).foregroundStyle(.secondary)
-                        Spacer(minLength: metrics.spacing.lg)
-                        Text(row.value).lineLimit(1).truncationMode(.middle)
-                    }
-                    .font(metrics.typography.keyCap)
-                    .padding(.vertical, metrics.spacing.xs)
-                }
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer(minLength: 12)
+            HStack(spacing: 4) {
+                Text("↩")
+                Text("Open")
             }
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(.secondary)
         }
-        .padding(.vertical, metrics.spacing.md)
+        .padding(.top, 8)
         .task(id: result.id) { await loadDetails() }
+    }
+
+    private var summaryLine: String {
+        var parts: [String] = []
+        let kind = details.typeName
+            ?? (result.isDirectory ? String(localized: "Folder") : String(localized: "File"))
+        parts.append(kind)
+        if let bytes = details.bytes {
+            parts.append(Int64(bytes).formatted(.byteCount(style: .file)))
+        } else if result.isDirectory, !result.parentPath.isEmpty {
+            parts.append(result.parentPath)
+        }
+        if let modified = details.modified {
+            let relative = RelativeDateTimeFormatter()
+            relative.unitsStyle = .full
+            parts.append(relative.localizedString(for: modified, relativeTo: Date()))
+        }
+        return parts.joined(separator: " · ")
     }
 
     private var rows: [InfoRow] {

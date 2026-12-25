@@ -43,6 +43,7 @@ final class CommandOutputPresenter {
     @ObservationIgnored private let rerun: (UUID) -> Void
     @ObservationIgnored private let stop: (UUID) -> Void
     @ObservationIgnored private let openSettings: () -> Void
+    @ObservationIgnored private let onShowInline: (@MainActor () -> Void)?
     @ObservationIgnored private lazy var window = AppWindowController(
         title: String(localized: "Command Output"), contentSize: CommandOutputView.initialSize,
         resizable: true, autosaveName: "CommandOutputWindow", activation: activation,
@@ -50,22 +51,28 @@ final class CommandOutputPresenter {
 
     init(
         activation: ActivationPolicy, rerun: @escaping (UUID) -> Void,
-        stop: @escaping (UUID) -> Void, openSettings: @escaping () -> Void
+        stop: @escaping (UUID) -> Void, openSettings: @escaping () -> Void,
+        onShowInline: (@MainActor () -> Void)? = nil
     ) {
         self.activation = activation
         self.rerun = rerun
         self.stop = stop
         self.openSettings = openSettings
+        self.onShowInline = onShowInline
     }
 
-    /// Opens the window on an empty, running command and returns the id the run reports against.
+    /// Begins a run and presents inline in the palette when configured.
     @discardableResult
     func begin(commandID: UUID, name: String, commandText: String, symbol: String) -> UUID {
         let run = CommandRun(
             commandID: commandID, name: name, commandText: commandText, symbol: symbol,
             startedAt: Date())
         self.run = run
-        window.show { CommandOutputView(presenter: self) }
+        if let onShowInline {
+            onShowInline()
+        } else {
+            window.show { CommandOutputView(presenter: self) }
+        }
         return run.id
     }
 

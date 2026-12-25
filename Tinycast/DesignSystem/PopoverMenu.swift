@@ -64,12 +64,12 @@ struct PopoverMenuItem {
     init(
         title: String, systemImage: String, isLoading: Bool = false, isEnabled: Bool = true,
         sectionTitle: String? = nil, startsSection: Bool = false, shortcut: String? = nil,
-        isDestructive: Bool = false, action: @escaping () -> Void
+        isDestructive: Bool = false, isCurrent: Bool = false, action: @escaping () -> Void
     ) {
         self.init(
             title: title, icon: .symbol(systemImage), isLoading: isLoading, isEnabled: isEnabled,
             sectionTitle: sectionTitle, startsSection: startsSection, shortcut: shortcut,
-            isDestructive: isDestructive, action: action)
+            isDestructive: isDestructive, isCurrent: isCurrent, action: action)
     }
 }
 

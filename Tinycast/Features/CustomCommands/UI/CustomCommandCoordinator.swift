@@ -26,11 +26,17 @@ final class CustomCommandCoordinator: CustomCommandHandling {
     /// Dialog and message-HUD presentation only — never for state this type owns.
     private unowned let core: AppCore
     /// Built on first use; the window inside it waits for a run that actually shows output.
+    var commandOutputPresenter: CommandOutputPresenter { outputPresenter }
+
     @ObservationIgnored private lazy var outputPresenter = CommandOutputPresenter(
         activation: activationPolicy,
         rerun: { [unowned self] in self.rerunOutput(id: $0) },
         stop: { [unowned self] in self.stopOutputRun(id: $0) },
-        openSettings: { [unowned self] in self.settingsCoordinator.showSettings(tab: .commands) })
+        openSettings: { [unowned self] in self.settingsCoordinator.showSettings(tab: .commands) },
+        onShowInline: { [unowned self] in
+            self.core.palette.query = ""
+            self.paletteCoordinator.showPalette(mode: .commandOutput)
+        })
     private let activationPolicy: ActivationPolicy
     /// Superseding never touches it — only the button ends a command.
     private var liveRun: (id: UUID, stop: @Sendable () -> Void)?
@@ -282,7 +288,6 @@ final class CustomCommandCoordinator: CustomCommandHandling {
     func runShellCommand(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
         // Its shell config is sourced: someone typing `ll` in the launcher means their own alias.
         // No working directory, which the runner reads as home — the only sane cwd for a launcher.
         let command = CustomCommand(
@@ -305,7 +310,9 @@ final class CustomCommandCoordinator: CustomCommandHandling {
 
     private func perform(_ command: CustomCommand, arguments: [String]) {
         guard settings.customCommandsEnabled else { return }
-        if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
+        if !command.showsOutput, paletteCoordinator.isVisible {
+            paletteCoordinator.hidePalette(restoreFocus: false)
+        }
         Task {
             if command.requiresConfirmation {
                 guard

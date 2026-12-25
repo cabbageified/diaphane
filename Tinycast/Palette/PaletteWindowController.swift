@@ -51,7 +51,9 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    var isVisible: Bool { panel?.isVisible ?? false }
+    private var isFadingOut = false
+
+    var isVisible: Bool { (panel?.isVisible ?? false) && !isFadingOut }
 
     /// Where the panel sits in screen coordinates, so an overlay drawn under it can avoid it.
     var visibleFrame: CGRect? { panel.flatMap { $0.isVisible ? $0.frame : nil } }
@@ -72,6 +74,9 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
                 core.palette.pasteTarget = PasteTarget(app: previousTarget?.externalApp)
             }
             let panel = ensurePanel()
+            isFadingOut = false
+            panel.cancelFade()
+            panel.ignoresMouseEvents = false
             // Undo a sink a modal left behind, unless one is still up.
             if NSApp.modalWindow == nil { panel.level = .palette }
             // Open disarmed: a pointer already over a row must not highlight it.
@@ -164,9 +169,17 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
     func hide(restoreFocus: Bool) {
         stopHeightSpring()
         previousTarget = nil
-        NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
-        panel?.orderOut(nil)
-        NotesPanel.refusesInheritedKey = false
+        if Motion.isEnabled, let panel, panel.isVisible {
+            isFadingOut = true
+            panel.ignoresMouseEvents = true
+            panel.fadeOut(duration: Theme.Duration.exit) { [weak self] in
+                self?.isFadingOut = false
+            }
+        } else {
+            NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
+            panel?.orderOut(nil)
+            NotesPanel.refusesInheritedKey = false
+        }
         commandEscapeTap.disable()
         core.inputSourceSwitcher.endSession()
         core.calendarCoordinator.paletteDidHide()

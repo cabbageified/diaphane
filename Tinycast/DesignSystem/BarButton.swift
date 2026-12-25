@@ -78,7 +78,7 @@ struct HeaderMenuButton: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
-        title: String, icon: PopoverMenuIcon, symbolSize: CGFloat = Theme.Typography.menuSymbolSize,
+        title: String, icon: PopoverMenuIcon, symbolSize: CGFloat = 15,
         isOpen: Bool, help: String, action: @escaping () -> Void
     ) {
         self.title = title
@@ -90,7 +90,7 @@ struct HeaderMenuButton: View {
     }
 
     init(
-        title: String, systemImage: String, symbolSize: CGFloat = Theme.Typography.menuSymbolSize,
+        title: String, systemImage: String, symbolSize: CGFloat = 15,
         isOpen: Bool, help: String, action: @escaping () -> Void
     ) {
         self.init(
@@ -99,8 +99,8 @@ struct HeaderMenuButton: View {
     }
 
     var body: some View {
-        BarButton(chrome: .rounded, action: action) {
-            HStack(spacing: metrics.spacing.sm) {
+        BarButton(chrome: .capsule, isSelected: isOpen, isCompact: true, action: action) {
+            Group {
                 switch icon {
                 case .blank:
                     EmptyView()
@@ -121,18 +121,11 @@ struct HeaderMenuButton: View {
                 case .custom(let view):
                     view(metrics.scaled(symbolSize))
                 }
-                Text(title)
-                    .font(metrics.typography.bar)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                // One glyph rotates rather than swapping, so opening the menu can't shift layout.
-                Image(systemName: "chevron.down")
-                    .font(metrics.typography.disclosure)
-                    .rotationEffect(.degrees(isOpen ? 180 : 0))
-                    .animation(reduceMotion ? nil : Theme.MenuMotion.chevronAnimation, value: isOpen)
             }
-            .foregroundStyle(Theme.Colors.textSecondary)
+            .frame(width: metrics.scaled(16), height: metrics.scaled(16))
+            .foregroundStyle(isOpen ? Theme.Colors.textPrimary : Theme.Colors.textSecondary)
         }
+        .accessibilityLabel(title)
         .help(help)
     }
 }

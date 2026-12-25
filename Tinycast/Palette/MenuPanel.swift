@@ -224,10 +224,16 @@ enum NativeMenuPresenter {
         return point
     }
 
+    enum Placement {
+        case cursor(NSPoint)
+        case bottomTrailing
+        case topTrailing
+    }
+
     static func present(
         content: PopoverMenuContent,
         in parent: NSWindow,
-        atScreenPoint: NSPoint?,
+        placement: Placement,
         onDismiss: @escaping @MainActor () -> Void
     ) {
         guard let contentView = parent.contentView else {
@@ -238,19 +244,28 @@ enum NativeMenuPresenter {
         let menu = buildMenu(from: content) { action in
             pendingAction = action
         }
+        let bounds = contentView.bounds
+        let menuSize = menu.size
         let anchor: NSPoint
-        if let screenPoint = atScreenPoint {
+        switch placement {
+        case .cursor(let screenPoint):
             let windowPoint = parent.convertPoint(fromScreen: screenPoint)
             anchor = contentView.convert(windowPoint, from: nil)
-        } else {
-            let bounds = contentView.bounds
-            let menuSize = menu.size
-            let inset: CGFloat = 12
+        case .bottomTrailing:
+            let inset: CGFloat = 36
             let x = max(bounds.minX + inset, bounds.maxX - menuSize.width - inset)
-            // Anchor so the menu's bottom edge sits at the original bottom-right cmd+k corner.
             let y = contentView.isFlipped
                 ? max(bounds.minY + inset, bounds.maxY - menuSize.height - inset)
                 : min(bounds.maxY - inset, bounds.minY + menuSize.height + inset)
+            anchor = NSPoint(x: x, y: y)
+        case .topTrailing:
+            // Align cleanly beneath the concentric top-right filter icon button (24 outset + 17 margin = 41).
+            let trailingInset: CGFloat = 41
+            let topDrop: CGFloat = 24 + 49
+            let x = max(bounds.minX + 36, bounds.maxX - menuSize.width - trailingInset)
+            let y = contentView.isFlipped
+                ? bounds.minY + topDrop
+                : bounds.maxY - topDrop
             anchor = NSPoint(x: x, y: y)
         }
         menu.popUp(positioning: nil, at: anchor, in: contentView)
