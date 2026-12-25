@@ -2,14 +2,14 @@
 
 Tinycast has two signing identities:
 
-- **Local builds** sign with a **stable self-signed identity** called `Tinycast Self-Signed`.
+- **Local builds** sign with a **stable self-signed identity** called `diaphane`.
   Keeping the _same_ identity on every build is what makes macOS remember the Accessibility
   permission across rebuilds; ad-hoc signing changes every build and macOS forgets the grant. Each
   contributor creates their own, once (§1).
 - **Releases** sign with the team's **Developer ID** and are notarized. That identity exists only in
   the release workflow's secrets (§2), so a contributor never needs it.
 
-## 1. Create the `Tinycast Self-Signed` identity (once)
+## 1. Create the `diaphane` identity (once)
 
 Run these in a terminal. They generate a self-signed code-signing certificate and import it into your
 login keychain:
@@ -18,14 +18,14 @@ login keychain:
 # Generate a self-signed code-signing cert (10-year, codeSigning use).
 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
   -keyout /tmp/tc-key.pem -out /tmp/tc-cert.pem \
-  -subj "/CN=Tinycast Self-Signed" \
+  -subj "/CN=diaphane" \
   -addext "basicConstraints=critical,CA:false" \
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning"
 
 # Bundle it as a .p12 (the non-empty password keeps `security import` happy).
 openssl pkcs12 -export -inkey /tmp/tc-key.pem -in /tmp/tc-cert.pem \
-  -name "Tinycast Self-Signed" -out /tmp/tc.p12 -passout pass:tinycast
+  -name "diaphane" -out /tmp/tc.p12 -passout pass:tinycast
 
 # Import into the login keychain so codesign can use it without prompting.
 security import /tmp/tc.p12 -k ~/Library/Keychains/login.keychain-db \
@@ -37,7 +37,7 @@ rm -f /tmp/tc-key.pem /tmp/tc-cert.pem /tmp/tc.p12
 Verify it's there:
 
 ```sh
-security find-identity -p codesigning | grep "Tinycast Self-Signed"
+security find-identity -p codesigning | grep "diaphane"
 ```
 
 Now local builds (Xcode, VS Code F5, `xcodebuild`) sign with it, and you grant Accessibility once.
@@ -177,7 +177,7 @@ requirement.
 ## Developer ID stays in CI
 
 **The Developer ID identity stays a CI-only fact.** It is named in the release workflow's
-`SIGNING_IDENTITY` and nowhere else: `Tinycast.xcodeproj` keeps signing with `Tinycast Self-Signed`, so a
+`SIGNING_IDENTITY` and nowhere else: `Tinycast.xcodeproj` keeps signing with `diaphane`, so a
 contributor builds with the one they created in §1: same name, their own key, never shared.
 
 macOS keys a TCC grant to the app's designated requirement, so a certificate renewal keeps

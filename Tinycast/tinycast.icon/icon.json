@@ -1,25 +1,79 @@
 {
-  "fill": "automatic",
-  "groups": [
+  "fill" : {
+    "automatic-gradient" : "display-p3:0.70492,0.89942,0.96783,1.00000"
+  },
+  "groups" : [
     {
-      "layers": [
+      "layers" : [
         {
-          "image-name": "thunder.svg",
-          "name": "thunder"
+          "blend-mode-specializations" : [
+            {
+              "value" : "darken"
+            },
+            {
+              "appearance" : "dark",
+              "value" : "normal"
+            }
+          ],
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "display-p3:0.22404,0.30782,0.37067,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-gray:1.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "tinted",
+              "value" : {
+                "solid" : "display-p3:0.00000,0.00000,0.00000,1.00000"
+              }
+            }
+          ],
+          "glass" : true,
+          "image-name" : "diaphane-cursor.svg",
+          "name" : "diaphane-cursor",
+          "position" : {
+            "scale" : 2,
+            "translation-in-points" : [
+              424,
+              0
+            ]
+          }
+        },
+        {
+          "blend-mode" : "normal",
+          "glass" : true,
+          "image-name" : "diaphane-pill.svg",
+          "name" : "diaphane-pill",
+          "opacity" : 0.5,
+          "position" : {
+            "scale" : 2.75,
+            "translation-in-points" : [
+              606,
+              0
+            ]
+          }
         }
       ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.5
+      "name" : "Group",
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
       },
-      "translucency": {
-        "enabled": true,
-        "value": 0.5
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
       }
     }
   ],
-  "supported-platforms": {
-    "circles": ["watchOS"],
-    "squares": "shared"
+  "supported-platforms" : {
+    "squares" : [
+      "macOS"
+    ]
   }
 }

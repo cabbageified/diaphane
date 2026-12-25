@@ -59,7 +59,7 @@ enum ExtensionPowerSystem {
         var assertion: IOPMAssertionID = 0
         let result = IOPMAssertionCreateWithName(
             type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            "Tinycast extension: \(extensionID)" as CFString, &assertion)
+            "diaphane extension: \(extensionID)" as CFString, &assertion)
         guard result == kIOReturnSuccess else {
             logger.error("Failed to acquire \(type, privacy: .public): \(result)")
             return nil

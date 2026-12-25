@@ -125,10 +125,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importFromRaycast: return "Import from Raycast"
         case .checkForUpdates: return "Check for Updates"
         case .manageWidgets: return "Manage Widgets"
-        case .settings: return "Tinycast Settings"
-        case .about: return "About Tinycast"
-        case .support: return "Support Tinycast"
-        case .quit: return "Quit Tinycast"
+        case .settings: return "diaphane Settings"
+        case .about: return "About diaphane"
+        case .support: return "Support diaphane"
+        case .quit: return "Quit diaphane"
         }
     }
 

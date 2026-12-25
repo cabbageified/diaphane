@@ -38,7 +38,7 @@ struct PermissionsSettingsView: View {
                             SettingsRowTitle(.permissionsAccessibility, PrivacySettings.current.appControl)
                             Group {
                                 if appControl == .limited {
-                                    Text("Tinycast can control only the apps you choose.")
+                                    Text("diaphane can control only the apps you choose.")
                                 } else {
                                     Text("Allows pasting and window management.")
                                 }

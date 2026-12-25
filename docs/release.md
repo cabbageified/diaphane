@@ -10,7 +10,7 @@ the signing identity itself is in [signing.md](signing.md).
 ./Scripts/build-dmg.sh 0.5.7      # -> build/Tinycast-0.5.7.dmg
 ```
 
-It builds a Release `Tinycast.app` signed with `Tinycast Self-Signed` and packs it with
+It builds a Release `Tinycast.app` signed with `diaphane` and packs it with
 `Scripts/make-dmg.sh`, which CI uses too. Official per-channel releases are built by CI, below.
 
 The DMG opens as a styled install window: the Applications folder on the left, the app on the right
@@ -25,7 +25,7 @@ on the staging folder.
 
 CI releases are signed with the team's Developer ID, notarized and stapled, so a downloaded DMG
 opens without a Gatekeeper warning. Local builds, `build-dmg.sh` included, keep signing with
-`Tinycast Self-Signed` and are never notarized. Full details in [signing.md](signing.md).
+`diaphane` and are never notarized. Full details in [signing.md](signing.md).
 
 ## How the in-app updater consumes a release
 

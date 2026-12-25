@@ -227,12 +227,12 @@ struct RootPaletteView: View {
                     }
                 },
                 PopoverMenuItem(
-                    title: String(localized: "About Tinycast"), systemImage: "info.circle",
+                    title: String(localized: "About diaphane"), systemImage: "info.circle",
                     startsSection: true
                 ) {
                     core.settingsCoordinator.showAbout()
                 },
-                PopoverMenuItem(title: String(localized: "Support Tinycast"), systemImage: "heart") {
+                PopoverMenuItem(title: String(localized: "Support diaphane"), systemImage: "heart") {
                     core.supportCoordinator.showSupport()
                 },
                 PopoverMenuItem(

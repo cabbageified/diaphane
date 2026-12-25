@@ -46,7 +46,7 @@ nonisolated enum ExtensionDataImage {
         UTType.png.identifier, UTType.jpeg.identifier, UTType.gif.identifier, UTType.webP.identifier
     ]
     private static let invalidImage = ExtensionWire.HostCallError.failure(
-        message: "Use a complete image within Tinycast's size limits.")
+        message: "Use a complete image within diaphane's size limits.")
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
